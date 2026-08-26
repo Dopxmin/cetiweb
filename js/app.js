@@ -3,7 +3,7 @@ const state = {
     cardData: {
         name: "",
         bio: "",
-        avatarUrl: "src/assets/Avatares0.png",
+        avatarUrl: "src/assets/Avatares0.avif",
         color: "#3b82f6",
     },
 };
@@ -26,7 +26,7 @@ const dom = {
 const initAvatarSelector = () => {
     const totalAvatares = 12;
     for (let i = 0; i < totalAvatares; i++) {
-        const rutaImagen = `src/assets/Avatares${i}.png`;
+        const rutaImagen = `src/assets/Avatares${i}.avif`;
         const img = document.createElement("img");
         img.src = rutaImagen;
         img.alt = `Avatar ${i}`;
