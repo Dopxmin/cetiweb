@@ -1,0 +1,89 @@
+// Estado global
+const state = {
+    cardData: {
+        name: "",
+        bio: "",
+        avatarUrl: "src/assets/Avatares0.png",
+        color: "#3b82f6",
+    },
+};
+
+// Referencias al DOM
+
+const dom = {
+    inputName: document.getElementById("input-name"),
+    inputBio: document.getElementById("input-bio"),
+    inputColor: document.getElementById("input-color"),
+    form: document.getElementById("profile-form"),
+    avatarSelector: document.getElementById("avatar-selector"),
+    previewName: document.getElementById("name-preview"),
+    previewBio: document.getElementById("bio-preview"),
+    previewAvatar: document.getElementById("avatar-preview"),
+    previewHeader: document.getElementById("preview-header"),
+    viewCreate: document.getElementById("view-create"),
+};
+
+const initAvatarSelector = () => {
+    const totalAvatares = 12;
+    for (let i = 0; i < totalAvatares; i++) {
+        const rutaImagen = `src/assets/Avatares${i}.png`;
+        const img = document.createElement("img");
+        img.src = rutaImagen;
+        img.alt = `Avatar ${i}`;
+        img.className = "avatar-option";
+        img.dataset.url = rutaImagen;
+
+        img.addEventListener("click", () => {
+            state.cardData.avatarUrl = rutaImagen;
+            renderCard();
+        });
+
+        dom.avatarSelector.appendChild(img);
+    }
+};
+
+const renderCard = () => {
+    dom.previewName.textContent = state.cardData.name || "Nombre Apellido";
+    dom.previewBio.textContent = state.cardData.bio || "La biografia aparecerá aquí...";
+    dom.previewAvatar.src = state.cardData.avatarUrl;
+    dom.previewHeader.style.backgroundColor = state.cardData.color;
+    dom.inputName.value = state.cardData.name;
+    dom.inputBio.value = state.cardData.bio;
+    dom.inputColor.value = state.cardData.color;
+
+    const avatares = dom.avatarSelector.querySelectorAll(".avatar-option");
+    avatares.forEach((img) => {
+        if (img.dataset.url === state.cardData.avatarUrl) {
+            img.classList.add("selected");
+        } else {
+            img.classList.remove("selected");
+        }
+    });
+};
+
+const setupManualEvents = () => {
+    dom.inputName.addEventListener("input", (e) => {
+        state.cardData.name = e.target.value;
+        renderCard();
+    });
+
+    dom.inputBio.addEventListener("input", (e) => {
+        state.cardData.bio = e.target.value;
+        renderCard();
+    });
+
+    dom.inputColor.addEventListener("input", (e) => {
+        state.cardData.color = e.target.value;
+        renderCard();
+    });
+
+    dom.form.addEventListener("submit", (e) => {
+        e.preventDefault();
+    });
+};
+
+document.addEventListener("DOMContentLoaded", () => {
+    initAvatarSelector();
+    setupManualEvents();
+    renderCard();
+});
