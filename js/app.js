@@ -119,3 +119,20 @@ document.addEventListener("DOMContentLoaded", () => {
     setupManualEvents();
     renderCard();
 });
+
+document.addEventListener("DOMContentLoaded", () => {
+    initAvatarSelector(); // Inicializamos la cuadrícula de imágentes
+    setupManualEvents();
+    dom.btnFetch.addEventListener("click", () => {
+        const username = dom.inputSearch.value.trim();
+        fetchGitHubData(username);
+    });
+
+    dom.inputSearch.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") {
+            e.preventDefault();
+            dom.btnFetch.click();
+        }
+    });
+    renderCard();
+});
