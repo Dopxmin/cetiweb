@@ -3,7 +3,7 @@
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Generador de Perfiles</title>
+        <title>PW | Generador de Perfiles</title>
         <link rel="stylesheet" href="css/estilos.css" />
     </head>
     <body>
@@ -27,6 +27,17 @@
                         <!-- Panel Izquierdo: Controles y Formularios -->
                         <section class="form-container">
                             <h2>Diseña tu Perfil</h2>
+
+                            <!-- Consumo de API (Github) -->
+                            <div class="api-search-block">
+                                <label for="github-search">Autocompletar desde Github</label>
+                                <div class="input-group-row">
+                                    <input type="text" id="github-search" placeholder="Usuario (Ej. Dopamine)" />
+                                    <button type="button" id="btn-fetch" class="btn-secondary">Buscar</button>
+                                </div>
+                                <span id="api-status" class="status-msg"></span>
+                            </div>
+                            <hr />
 
                             <!-- Entrada Manual -->
                             <form id="profile-form">
