@@ -82,6 +82,38 @@ const setupManualEvents = () => {
     });
 };
 
+// Consumo de API Github
+const fetchGitHubData = async (username) => {
+    if (!username) return;
+
+    dom.apiStatus.textContent = "Buscando usuario en GitHub...";
+    dom.apiStatus.className = "status-msg status-loading";
+    dom.btnFetch.disabled = true;
+
+    try {
+        const response = await fetch(`https://api.github.com/users/${username}`);
+
+        if (!response.ok) throw new Error("Usuario no encontrado");
+
+        const data = await response.json();
+
+        state.cardData.name = data.name || data.login;
+        state.cardData.bio = data.bio || "Este usuario no tiene biografía público.";
+        state.cardData.avatarUrl = data.avatar_url;
+
+        renderCard();
+
+        dom.apiStatus.textContent = "¡Datos cargados correctamente!";
+        dom.apiStatus.className = "status-msg status-success";
+    } catch (error) {
+        dom.apiStatus.textContent = error.message;
+        dom.apiStatus.className = "status-msg status-error";
+    } finally {
+        dom.btnFetch.disabled = false;
+        setTimeout(() => (dom.apiStatus.textContent = ""), 3000);
+    }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
     initAvatarSelector();
     setupManualEvents();
