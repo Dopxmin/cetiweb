@@ -115,12 +115,6 @@ const fetchGitHubData = async (username) => {
 };
 
 document.addEventListener("DOMContentLoaded", () => {
-    initAvatarSelector();
-    setupManualEvents();
-    renderCard();
-});
-
-document.addEventListener("DOMContentLoaded", () => {
     initAvatarSelector(); // Inicializamos la cuadrícula de imágentes
     setupManualEvents();
     dom.btnFetch.addEventListener("click", () => {
