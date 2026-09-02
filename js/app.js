@@ -101,7 +101,7 @@ const fetchGitHubData = async (username) => {
         const data = await response.json();
 
         state.cardData.name = data.name || data.login;
-        state.cardData.bio = data.bio || "Este usuario no tiene biografía público.";
+        state.cardData.bio = data.bio || "Este usuario no tiene biografía pública.";
         state.cardData.avatarUrl = data.avatar_url;
 
         renderCard();
