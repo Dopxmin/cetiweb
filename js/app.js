@@ -91,7 +91,7 @@ const fetchGitHubData = async (username) => {
 
     dom.apiStatus.textContent = "Buscando usuario en GitHub...";
     dom.apiStatus.className = "status-msg status-loading";
-    dom.btnFetch.disabled = "btn-fetch";
+    dom.btnFetch.disabled = true;
 
     try {
         const response = await fetch(`https://api.github.com/users/${username}`);
