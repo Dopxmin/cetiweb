@@ -1,7 +1,4 @@
-// ==========================================
-// CONFIGURACIÓN DE FIREBASE FIRESTORE
-// ==========================================
-// Pega aquí las credenciales que obtengas de la consola de Firebase:
+// Firebase configuration
 const firebaseConfig = {
     apiKey: "AIzaSyB6fTnIkf_ulJEVUZ3Ocep-NJ0gBFNf0Ic",
     authDomain: "cetiweb-6f9db.firebaseapp.com",
@@ -11,9 +8,8 @@ const firebaseConfig = {
     appId: "1:848314727686:web:6de9f4359a4ac7b4cc7287",
 };
 
-// Determina si Firebase ya tiene las credenciales reales
 const isFirebaseConfigured = () => {
-    return firebaseConfig.apiKey !== "TU_API_KEY" && firebaseConfig.projectId !== "TU_PROJECT_ID";
+    return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
 };
 
 let db = null;
@@ -150,7 +146,7 @@ const initDefaultCardsIfEmpty = () => {
     }
 };
 
-// Guardar tarjeta (en Firebase si está configurado, o en localStorage)
+// Save card (in Firebase if configured, or in localStorage)
 const saveCard = async (e) => {
     e.preventDefault();
 
@@ -177,7 +173,7 @@ const saveCard = async (e) => {
 
     try {
         if (db) {
-            // Guardar en Firestore en la nube
+            // Save Firebase in Firestore
             await db.collection("tarjetas").add({
                 name: name,
                 bio: state.cardData.bio.trim() || "Sin biografía...",
@@ -187,7 +183,7 @@ const saveCard = async (e) => {
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             });
         } else {
-            // Fallback a localStorage
+            // Fallback to localStorage
             const cards = getStoredCards();
             cards.unshift({
                 id: "user_" + Date.now(),
@@ -223,7 +219,6 @@ const saveCard = async (e) => {
     }
 };
 
-// Eliminar tarjeta
 const deleteCard = async (id) => {
     try {
         if (db) {
@@ -240,7 +235,6 @@ const deleteCard = async (id) => {
     }
 };
 
-// Render Gallery cards
 const renderGallery = (cards) => {
     if (!dom.galleryGrid) return;
     dom.galleryGrid.innerHTML = "";
@@ -279,7 +273,7 @@ const renderGallery = (cards) => {
     });
 };
 
-// Obtener tarjetas para la Galería
+// Obtain card for the gallery
 const fetchGalleryCards = async () => {
     if (!dom.galleryGrid) return;
 
@@ -313,7 +307,7 @@ const fetchGalleryCards = async () => {
         }
     } catch (error) {
         console.error("Error al consultar galería:", error);
-        // Fallback a localStorage si falla la consulta en la nube
+        // Fallback to localStorage if the cloud query fails
         const cards = getStoredCards();
         renderGallery(cards);
         if (dom.galleryStatus) {
