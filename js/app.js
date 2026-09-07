@@ -127,7 +127,7 @@ const initDefaultCardsIfEmpty = () => {
         const demoCards = [
             {
                 id: "user_demo_1",
-                name: "Alex Developer",
+                name: "AsDev",
                 bio: "Entusiasta de la web, JavaScript y diseño de interfaces.",
                 avatarUrl: "src/assets/Avatares1.avif",
                 color: "#2563eb",
@@ -135,7 +135,7 @@ const initDefaultCardsIfEmpty = () => {
             },
             {
                 id: "user_demo_2",
-                name: "Sam Designer",
+                name: "Dopamin",
                 bio: "Creando experiencias UI interactivas y limpias.",
                 avatarUrl: "src/assets/Avatares4.avif",
                 color: "#10b981",
