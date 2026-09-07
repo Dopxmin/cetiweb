@@ -17,9 +17,9 @@ if (typeof firebase !== "undefined" && isFirebaseConfigured()) {
     try {
         firebase.initializeApp(firebaseConfig);
         db = firebase.firestore();
-        console.log("Firebase Firestore conectado correctamente.");
+        console.log("Base de datos conectada correctamente.");
     } catch (e) {
-        console.warn("Error al inicializar Firebase, usando localStorage de respaldo:", e);
+        console.warn("Error al inicializar la base de datos, usando localStorage de respaldo:", e);
     }
 }
 
@@ -197,7 +197,7 @@ const saveCard = async (e) => {
         }
 
         if (dom.saveStatus) {
-            dom.saveStatus.textContent = db ? "¡Tarjeta guardada en Firebase!" : "¡Tarjeta guardada localmente!";
+            dom.saveStatus.textContent = db ? "¡Tarjeta guardada en la base de datos!" : "¡Tarjeta guardada localmente!";
             dom.saveStatus.className = "status-msg status-success";
             setTimeout(() => (dom.saveStatus.textContent = ""), 3500);
         }
