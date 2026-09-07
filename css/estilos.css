@@ -202,5 +202,109 @@ button {
     .card-container {
         flex: 1;
     }
+}
 
+/* SPA Views */
+.view-module {
+    display: none;
+}
+
+.view-module.active {
+    display: block;
+}
+
+/* Galería */
+.gallery-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.gallery-container h2 {
+    margin-bottom: 1.5rem;
+    color: var(--text-color);
+}
+
+.gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    align-items: stretch;
+}
+
+.gallery-empty {
+    grid-column: 1 / -1;
+    text-align: center;
+    color: #64748b;
+    font-size: 1.1rem;
+    padding: 3rem 1rem;
+    background: white;
+    border-radius: 12px;
+    border: 1px dashed var(--border-color);
+}
+
+.card-name {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-color);
+}
+
+.card-bio {
+    font-size: 0.95rem;
+    color: #64748b;
+    margin-bottom: 0.75rem;
+}
+
+.card-date {
+    display: block;
+    font-size: 0.8rem;
+    color: #94a3b8;
+}
+
+/* Botón secundario */
+.btn-secondary {
+    background-color: #e2e8f0;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.btn-secondary:hover {
+    background-color: #cbd5e1;
+}
+
+/* Mensajes de estado */
+.status-msg {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-loading {
+    color: #2563eb;
+}
+
+.status-success {
+    color: #16a34a;
+}
+
+.status-error {
+    color: #dc2626;
+}
+
+/* Botón eliminar */
+.btn-delete {
+    margin-top: 0.75rem;
+    padding: 0.35rem 0.8rem;
+    font-size: 0.8rem;
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.btn-delete:hover {
+    background-color: #fecaca;
 }
