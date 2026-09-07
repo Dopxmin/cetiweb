@@ -1,4 +1,4 @@
-// Estado global
+// Global state
 const state = {
     cardData: {
         name: "",
@@ -8,7 +8,7 @@ const state = {
     },
 };
 
-// Referencias al DOM
+// DOM References
 
 const dom = {
     inputName: document.getElementById("input-name"),
@@ -26,6 +26,7 @@ const dom = {
     viewCreate: document.getElementById("view-create"),
 };
 
+// Dynamic Avatar Selector
 const initAvatarSelector = () => {
     const totalAvatares = 12;
     for (let i = 0; i < totalAvatares; i++) {
@@ -64,6 +65,8 @@ const renderCard = () => {
     });
 };
 
+// Manual Evetns
+
 const setupManualEvents = () => {
     dom.inputName.addEventListener("input", (e) => {
         state.cardData.name = e.target.value;
@@ -85,7 +88,7 @@ const setupManualEvents = () => {
     });
 };
 
-// Consumo de API Github
+// Github API
 const fetchGitHubData = async (username) => {
     if (!username) return;
 
