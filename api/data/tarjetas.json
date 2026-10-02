@@ -1,0 +1,20 @@
+[
+  {
+    "id": "user_demo_1",
+    "name": "AsDev",
+    "bio": "Entusiasta de la web, JavaScript y diseño de interfaces.",
+    "avatarUrl": "src/assets/Avatares1.avif",
+    "color": "#2563eb",
+    "createdAt": "2026-09-06 18:30:00",
+    "usuario_id": null
+  },
+  {
+    "id": "user_demo_2",
+    "name": "Dopamin",
+    "bio": "Creando experiencias UI interactivas y limpias.",
+    "avatarUrl": "src/assets/Avatares4.avif",
+    "color": "#10b981",
+    "createdAt": "2026-09-06 19:15:00",
+    "usuario_id": null
+  }
+]

@@ -1,29 +1,12 @@
-// Firebase configuration
-const firebaseConfig = {
-    apiKey: "AIzaSyB6fTnIkf_ulJEVUZ3Ocep-NJ0gBFNf0Ic",
-    authDomain: "cetiweb-6f9db.firebaseapp.com",
-    projectId: "cetiweb-6f9db",
-    storageBucket: "cetiweb-6f9db.firebasestorage.app",
-    messagingSenderId: "848314727686",
-    appId: "1:848314727686:web:6de9f4359a4ac7b4cc7287",
-};
+/**
+ * Aplicación de Gestión y Generador de Perfiles (SPA)
+ * Conectada al backend en JavaScript compatible con Cloudflare Pages.
+ */
 
-const isFirebaseConfigured = () => {
-    return Boolean(firebaseConfig.apiKey && firebaseConfig.projectId);
-};
+// Endpoint de la API (archivo JavaScript que reemplaza el index.php original)
+const API_ENDPOINT = "./api/index.js";
 
-let db = null;
-if (typeof firebase !== "undefined" && isFirebaseConfigured()) {
-    try {
-        firebase.initializeApp(firebaseConfig);
-        db = firebase.firestore();
-        console.log("Base de datos conectada correctamente.");
-    } catch (e) {
-        console.warn("Error al inicializar la base de datos, usando localStorage de respaldo:", e);
-    }
-}
-
-// Global state
+// Estado global de la tarjeta en edición
 const state = {
     cardData: {
         name: "",
@@ -33,9 +16,7 @@ const state = {
     },
 };
 
-const STORAGE_KEY = "pw_profile_cards";
-
-// DOM References
+// Referencias centralizadas al DOM
 const dom = {
     inputName: document.getElementById("input-name"),
     inputBio: document.getElementById("input-bio"),
@@ -57,9 +38,14 @@ const dom = {
     navLinks: document.querySelectorAll(".nav-link"),
 };
 
-// Dynamic Avatar Selector
+// ========================================================
+// Selector Dinámico de Avatares
+// ========================================================
 const initAvatarSelector = () => {
+    if (!dom.avatarSelector) return;
+    dom.avatarSelector.innerHTML = "";
     const totalAvatares = 12;
+
     for (let i = 0; i < totalAvatares; i++) {
         const rutaImagen = `src/assets/Avatares${i}.avif`;
         const img = document.createElement("img");
@@ -77,132 +63,117 @@ const initAvatarSelector = () => {
     }
 };
 
+// ========================================================
+// Renderizado y Sincronización de la Previsualización
+// ========================================================
 const renderCard = () => {
-    dom.previewName.textContent = state.cardData.name || "Nombre Apellido";
-    dom.previewBio.textContent = state.cardData.bio || "La biografía aparecerá aquí...";
-    dom.previewAvatar.src = state.cardData.avatarUrl;
-    dom.previewHeader.style.backgroundColor = state.cardData.color;
-    dom.inputName.value = state.cardData.name;
-    dom.inputBio.value = state.cardData.bio;
-    dom.inputColor.value = state.cardData.color;
+    if (dom.previewName) {
+        dom.previewName.textContent = state.cardData.name || "Nombre Apellido";
+    }
+    if (dom.previewBio) {
+        dom.previewBio.textContent =
+            state.cardData.bio || "La biografía aparecerá aquí...";
+    }
+    if (dom.previewAvatar) {
+        dom.previewAvatar.src = state.cardData.avatarUrl;
+    }
+    if (dom.previewHeader) {
+        dom.previewHeader.style.backgroundColor = state.cardData.color;
+    }
+    if (dom.inputName) dom.inputName.value = state.cardData.name;
+    if (dom.inputBio) dom.inputBio.value = state.cardData.bio;
+    if (dom.inputColor) dom.inputColor.value = state.cardData.color;
 
-    const avatares = dom.avatarSelector.querySelectorAll(".avatar-option");
-    avatares.forEach((img) => {
-        if (img.dataset.url === state.cardData.avatarUrl) {
-            img.classList.add("selected");
-        } else {
-            img.classList.remove("selected");
-        }
-    });
+    if (dom.avatarSelector) {
+        const avatares = dom.avatarSelector.querySelectorAll(".avatar-option");
+        avatares.forEach((img) => {
+            if (img.dataset.url === state.cardData.avatarUrl) {
+                img.classList.add("selected");
+            } else {
+                img.classList.remove("selected");
+            }
+        });
+    }
 };
 
-// Helper to escape HTML and prevent injection
+// Sanitización para prevenir inyecciones HTML
 const escapeHTML = (str) => {
+    if (str === null || str === undefined) return "";
     const p = document.createElement("p");
-    p.textContent = str;
+    p.textContent = String(str);
     return p.innerHTML;
 };
 
-// LocalStorage helpers (Fallback)
-const getStoredCards = () => {
-    try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        return stored ? JSON.parse(stored) : [];
-    } catch (e) {
-        return [];
-    }
-};
+// ========================================================
+// Operaciones con el Servidor / API (Reemplazo JS de PHP)
+// ========================================================
 
-const setStoredCards = (cards) => {
-    try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
-        return true;
-    } catch (e) {
-        return false;
+/**
+ * Guarda la tarjeta en el servidor mediante el endpoint de la API
+ */
+const saveCardToServer = async (e) => {
+    if (e && typeof e.preventDefault === "function") {
+        e.preventDefault();
     }
-};
-
-const initDefaultCardsIfEmpty = () => {
-    if (!db && !localStorage.getItem(STORAGE_KEY)) {
-        const demoCards = [
-            {
-                id: "user_demo_1",
-                name: "AsDev",
-                bio: "Entusiasta de la web, JavaScript y diseño de interfaces.",
-                avatarUrl: "src/assets/Avatares1.avif",
-                color: "#2563eb",
-                createdAt: "Demostración",
-            },
-            {
-                id: "user_demo_2",
-                name: "Dopamin",
-                bio: "Creando experiencias UI interactivas y limpias.",
-                avatarUrl: "src/assets/Avatares4.avif",
-                color: "#10b981",
-                createdAt: "Demostración",
-            },
-        ];
-        setStoredCards(demoCards);
-    }
-};
-
-// Save card (in Firebase if configured, or in localStorage)
-const saveCard = async (e) => {
-    e.preventDefault();
 
     const name = state.cardData.name.trim();
     if (!name) {
         if (dom.saveStatus) {
-            dom.saveStatus.textContent = "Por favor ingresa un nombre para la tarjeta.";
+            dom.saveStatus.textContent =
+                "Por favor ingresa un nombre para la tarjeta.";
             dom.saveStatus.className = "status-msg status-error";
-            setTimeout(() => (dom.saveStatus.textContent = ""), 3000);
+            setTimeout(() => {
+                if (dom.saveStatus) dom.saveStatus.textContent = "";
+            }, 3000);
         }
-        dom.inputName.focus();
+        if (dom.inputName) dom.inputName.focus();
         return;
     }
 
+    const btnSubmit = dom.form ? dom.form.querySelector('button[type="submit"]') : null;
+    const textoOriginal = btnSubmit ? btnSubmit.textContent : "Guardar Tarjeta";
+
+    if (btnSubmit) {
+        btnSubmit.textContent = "Guardando...";
+        btnSubmit.disabled = true;
+    }
+
     if (dom.saveStatus) {
-        dom.saveStatus.textContent = "Guardando tarjeta...";
+        dom.saveStatus.textContent = "Guardando tarjeta en el servidor...";
         dom.saveStatus.className = "status-msg status-loading";
     }
 
-    const fechaTexto = new Date().toLocaleString("es-MX", {
-        dateStyle: "short",
-        timeStyle: "short",
-    });
-
     try {
-        if (db) {
-            // Save Firebase in Firestore
-            await db.collection("tarjetas").add({
-                name: name,
-                bio: state.cardData.bio.trim() || "Sin biografía...",
-                avatarUrl: state.cardData.avatarUrl,
-                color: state.cardData.color,
-                displayDate: fechaTexto,
-                createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-            });
-        } else {
-            // Fallback to localStorage
-            const cards = getStoredCards();
-            cards.unshift({
-                id: "user_" + Date.now(),
-                name: name,
-                bio: state.cardData.bio.trim() || "Sin biografía...",
-                avatarUrl: state.cardData.avatarUrl,
-                color: state.cardData.color,
-                createdAt: fechaTexto,
-            });
-            setStoredCards(cards);
+        const formData = new FormData();
+        formData.append("datos_tarjeta", JSON.stringify(state.cardData));
+
+        const response = await fetch(`${API_ENDPOINT}?action=crear_tarjeta`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const textoCrudo = await response.text();
+        let result;
+        try {
+            result = JSON.parse(textoCrudo);
+        } catch (parseError) {
+            throw new Error("Respuesta inválida del servidor: " + textoCrudo);
         }
 
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "El servidor rechazó la petición.");
+        }
+
+        // Éxito: notificar al usuario
         if (dom.saveStatus) {
-            dom.saveStatus.textContent = db ? "¡Tarjeta guardada en la base de datos!" : "¡Tarjeta guardada localmente!";
+            dom.saveStatus.textContent = `¡${result.message || "Tarjeta guardada correctamente"}!`;
             dom.saveStatus.className = "status-msg status-success";
-            setTimeout(() => (dom.saveStatus.textContent = ""), 3500);
+            setTimeout(() => {
+                if (dom.saveStatus) dom.saveStatus.textContent = "";
+            }, 3500);
         }
 
-        // Reset form
+        // Reiniciar formulario y vista previa
         state.cardData = {
             name: "",
             bio: "",
@@ -211,30 +182,91 @@ const saveCard = async (e) => {
         };
         renderCard();
     } catch (error) {
-        console.error("Error al guardar:", error);
+        console.error("Error al guardar tarjeta:", error);
         if (dom.saveStatus) {
             dom.saveStatus.textContent = `Error: ${error.message}`;
             dom.saveStatus.className = "status-msg status-error";
         }
+    } finally {
+        if (btnSubmit) {
+            btnSubmit.textContent = textoOriginal;
+            btnSubmit.disabled = false;
+        }
     }
 };
 
-const deleteCard = async (id) => {
+/**
+ * Consulta la lista de tarjetas al servidor y las muestra en la Galería
+ */
+const fetchGalleryCards = async () => {
+    if (!dom.galleryGrid) return;
+
+    if (dom.galleryStatus) {
+        dom.galleryStatus.textContent = "Cargando galería...";
+        dom.galleryStatus.className = "status-msg status-loading";
+    }
+
     try {
-        if (db) {
-            await db.collection("tarjetas").doc(id).delete();
-            fetchGalleryCards();
-        } else {
-            let cards = getStoredCards();
-            cards = cards.filter((c) => c.id !== id);
-            setStoredCards(cards);
-            renderGallery(cards);
+        const response = await fetch(`${API_ENDPOINT}?action=listar_tarjetas`, {
+            method: "GET",
+        });
+
+        const textoCrudo = await response.text();
+        let result;
+        try {
+            result = JSON.parse(textoCrudo);
+        } catch (parseError) {
+            throw new Error("Respuesta inválida del servidor: " + textoCrudo);
+        }
+
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "Error al obtener las tarjetas.");
+        }
+
+        renderGallery(result.data || []);
+
+        if (dom.galleryStatus) {
+            dom.galleryStatus.textContent = "";
         }
     } catch (error) {
-        console.error("Error al eliminar:", error);
+        console.error("Error al consultar la galería:", error);
+        if (dom.galleryStatus) {
+            dom.galleryStatus.textContent = `Error al cargar la galería: ${error.message}`;
+            dom.galleryStatus.className = "status-msg status-error";
+        }
     }
 };
 
+/**
+ * Elimina una tarjeta por ID mediante el servidor
+ */
+const deleteCard = async (id) => {
+    if (!id) return;
+
+    try {
+        const formData = new FormData();
+        formData.append("id", id);
+
+        const response = await fetch(`${API_ENDPOINT}?action=eliminar_tarjeta`, {
+            method: "POST",
+            body: formData,
+        });
+
+        const result = await response.json();
+        if (!response.ok || !result.success) {
+            throw new Error(result.error || "No se pudo eliminar la tarjeta.");
+        }
+
+        await fetchGalleryCards();
+    } catch (error) {
+        console.error("Error al eliminar tarjeta:", error);
+        alert("Error al eliminar la tarjeta: " + error.message);
+    }
+};
+
+/**
+ * Renderiza las tarjetas recibidas en el contenedor de Galería
+ */
 const renderGallery = (cards) => {
     if (!dom.galleryGrid) return;
     dom.galleryGrid.innerHTML = "";
@@ -264,7 +296,7 @@ const renderGallery = (cards) => {
         dom.galleryGrid.appendChild(article);
     });
 
-    // Attach delete listeners
+    // Enlazar eventos de eliminación
     dom.galleryGrid.querySelectorAll(".btn-delete").forEach((btn) => {
         btn.addEventListener("click", (e) => {
             const id = e.target.dataset.id;
@@ -273,54 +305,13 @@ const renderGallery = (cards) => {
     });
 };
 
-// Obtain card for the gallery
-const fetchGalleryCards = async () => {
-    if (!dom.galleryGrid) return;
-
-    if (dom.galleryStatus) {
-        dom.galleryStatus.textContent = "Cargando galería...";
-        dom.galleryStatus.className = "status-msg status-loading";
-    }
-
-    try {
-        let cards = [];
-        if (db) {
-            const snapshot = await db.collection("tarjetas").orderBy("createdAt", "desc").get();
-            cards = snapshot.docs.map((doc) => {
-                const data = doc.data();
-                return {
-                    id: doc.id,
-                    name: data.name,
-                    bio: data.bio,
-                    avatarUrl: data.avatarUrl,
-                    color: data.color,
-                    createdAt: data.displayDate || (data.createdAt ? data.createdAt.toDate().toLocaleString("es-MX") : "Reciente"),
-                };
-            });
-        } else {
-            cards = getStoredCards();
-        }
-
-        renderGallery(cards);
-        if (dom.galleryStatus) {
-            dom.galleryStatus.textContent = "";
-        }
-    } catch (error) {
-        console.error("Error al consultar galería:", error);
-        // Fallback to localStorage if the cloud query fails
-        const cards = getStoredCards();
-        renderGallery(cards);
-        if (dom.galleryStatus) {
-            dom.galleryStatus.textContent = "";
-        }
-    }
-};
-
-// SPA Router
+// ========================================================
+// Enrutador de SPA (Vistas)
+// ========================================================
 const handleRouting = () => {
     const hash = window.location.hash || "#/crear";
 
-    // Update active navbar links
+    // Actualizar enlaces de navegación activos
     dom.navLinks.forEach((link) => {
         if (link.getAttribute("href") === hash) {
             link.classList.add("active");
@@ -339,74 +330,105 @@ const handleRouting = () => {
     }
 };
 
-// Manual Events
+// ========================================================
+// Eventos Manuales de Entradas del Formulario
+// ========================================================
 const setupManualEvents = () => {
-    dom.inputName.addEventListener("input", (e) => {
-        state.cardData.name = e.target.value;
-        renderCard();
-    });
+    if (dom.inputName) {
+        dom.inputName.addEventListener("input", (e) => {
+            state.cardData.name = e.target.value;
+            renderCard();
+        });
+    }
 
-    dom.inputBio.addEventListener("input", (e) => {
-        state.cardData.bio = e.target.value;
-        renderCard();
-    });
+    if (dom.inputBio) {
+        dom.inputBio.addEventListener("input", (e) => {
+            state.cardData.bio = e.target.value;
+            renderCard();
+        });
+    }
 
-    dom.inputColor.addEventListener("input", (e) => {
-        state.cardData.color = e.target.value;
-        renderCard();
-    });
+    if (dom.inputColor) {
+        dom.inputColor.addEventListener("input", (e) => {
+            state.cardData.color = e.target.value;
+            renderCard();
+        });
+    }
 
-    dom.form.addEventListener("submit", saveCard);
-};
-
-// GitHub API
-const fetchGitHubData = async (username) => {
-    if (!username) return;
-
-    dom.apiStatus.textContent = "Buscando usuario en GitHub...";
-    dom.apiStatus.className = "status-msg status-loading";
-    dom.btnFetch.disabled = true;
-
-    try {
-        const response = await fetch(`https://api.github.com/users/${username}`);
-
-        if (!response.ok) throw new Error("Usuario no encontrado");
-
-        const data = await response.json();
-
-        state.cardData.name = data.name || data.login;
-        state.cardData.bio = data.bio || "Este usuario no tiene biografía pública.";
-        state.cardData.avatarUrl = data.avatar_url;
-
-        renderCard();
-
-        dom.apiStatus.textContent = "¡Datos cargados correctamente!";
-        dom.apiStatus.className = "status-msg status-success";
-    } catch (error) {
-        dom.apiStatus.textContent = error.message;
-        dom.apiStatus.className = "status-msg status-error";
-    } finally {
-        dom.btnFetch.disabled = false;
-        setTimeout(() => (dom.apiStatus.textContent = ""), 3000);
+    if (dom.form) {
+        dom.form.addEventListener("submit", saveCardToServer);
     }
 };
 
+// ========================================================
+// Integración con API Pública de GitHub
+// ========================================================
+const fetchGitHubData = async (username) => {
+    if (!username) return;
+
+    if (dom.apiStatus) {
+        dom.apiStatus.textContent = "Buscando usuario en GitHub...";
+        dom.apiStatus.className = "status-msg status-loading";
+    }
+    if (dom.btnFetch) dom.btnFetch.disabled = true;
+
+    try {
+        const response = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`);
+
+        if (!response.ok) {
+            if (response.status === 404) throw new Error("Usuario no encontrado en GitHub.");
+            throw new Error(`Error ${response.status}: no fue posible obtener los datos.`);
+        }
+
+        const data = await response.json();
+
+        state.cardData.name = data.name || data.login || "";
+        state.cardData.bio = data.bio || "Este usuario no tiene biografía pública.";
+        if (data.avatar_url) {
+            state.cardData.avatarUrl = data.avatar_url;
+        }
+
+        renderCard();
+
+        if (dom.apiStatus) {
+            dom.apiStatus.textContent = "¡Datos cargados correctamente desde GitHub!";
+            dom.apiStatus.className = "status-msg status-success";
+        }
+    } catch (error) {
+        if (dom.apiStatus) {
+            dom.apiStatus.textContent = error.message;
+            dom.apiStatus.className = "status-msg status-error";
+        }
+    } finally {
+        if (dom.btnFetch) dom.btnFetch.disabled = false;
+        setTimeout(() => {
+            if (dom.apiStatus) dom.apiStatus.textContent = "";
+        }, 3500);
+    }
+};
+
+// ========================================================
+// Inicialización General al Cargar el DOM
+// ========================================================
 document.addEventListener("DOMContentLoaded", () => {
-    initDefaultCardsIfEmpty();
     initAvatarSelector();
     setupManualEvents();
 
-    dom.btnFetch.addEventListener("click", () => {
-        const username = dom.inputSearch.value.trim();
-        fetchGitHubData(username);
-    });
+    if (dom.btnFetch) {
+        dom.btnFetch.addEventListener("click", () => {
+            const username = dom.inputSearch ? dom.inputSearch.value.trim() : "";
+            fetchGitHubData(username);
+        });
+    }
 
-    dom.inputSearch.addEventListener("keypress", (e) => {
-        if (e.key === "Enter") {
-            e.preventDefault();
-            dom.btnFetch.click();
-        }
-    });
+    if (dom.inputSearch) {
+        dom.inputSearch.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") {
+                e.preventDefault();
+                if (dom.btnFetch) dom.btnFetch.click();
+            }
+        });
+    }
 
     window.addEventListener("hashchange", handleRouting);
     handleRouting();
